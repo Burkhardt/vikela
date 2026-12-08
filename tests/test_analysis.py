@@ -38,6 +38,7 @@ def test_supported_live_fresh_collection_and_unknown_shapes(body):
 	"item = copy.deepcopy(pit[key])\npit.add(item)",
 	"item = PitItem(pit[key])\npit.add(item)",
 	"item = pit[key].to_dict()\npit.add(item)",
+	"record = pit.get(key).to_dict()\nrecord['Email'] = 'new'\npit.add(record)",
 	"item = pit.get_at(key, at=stamp)\npit.add(item)\nitem = PitItem(key)",
 	"items = [pit.get_at(key, at=stamp)]\nfor item in items:\n    pit.add(item)",
 	"item = pit['Known']\npit.delete_item('Known')\npit.add(item)",
@@ -371,3 +372,13 @@ def test_pit_filename_in_system_temp_reports_both_rules_via_pylint(tmp_path):
 	assert {finding["symbol"] for finding in json.loads(result.stdout)} == {
 		"vikela-test-pit-location", "vikela-pit-directory",
 	}
+
+@pytest.mark.parametrize("write_full, expected", [(True, ["RAI011"]), (False, [])])
+def test_cr098_cli_record_edit_and_write_back(write_full, expected):
+	payload = "record" if write_full else "{'Id': record['Id'], 'Email': 'new'}"
+	source = f"""import subprocess, json
+record = json.loads(subprocess.run(['jpit', 'get', 'Person', 'Max'], capture_output=True).stdout)
+record['Email'] = 'new'
+subprocess.run(['umgodi', 'add', 'Person', '--source', '-'], input=json.dumps({payload}), text=True)
+"""
+	assert [finding.rule for finding in analyze(source)] == expected

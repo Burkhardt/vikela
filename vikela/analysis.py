@@ -143,6 +143,8 @@ class Analyzer:
 		if name and name in env: return env[name]
 		if isinstance(node, ast.NamedExpr):
 			value = self.value(node.value, env); self.bind(node.target, value, env); return value
+		if isinstance(node, ast.Attribute) and node.attr == "stdout" and self.value(node.value, env).kind == "pit-get-result":
+			return Value("snapshot-json")
 		if isinstance(node, ast.Subscript):
 			base = self.value(node.value, env)
 			if base.kind == "pit": return Value("live", base.owner, literal(node.slice))
@@ -161,6 +163,19 @@ class Analyzer:
 	def call(self, node, env):
 		qualified = self.qualified(node.func, env)
 		args = [self.value(arg, env) for arg in node.args]
+		if qualified in {"subprocess.run", "subprocess.check_output"} and node.args and isinstance(node.args[0], (ast.Tuple, ast.List)):
+			argv = [literal(part) for part in node.args[0].elts]
+			if len(argv) >= 2 and argv[0] in {"pits", "jpit", "umgodi"}:
+				if argv[1] == "get" and "--select" not in argv:
+					return Value("pit-get-result" if qualified == "subprocess.run" else "snapshot-json")
+				if argv[1] in {"add", "seed"} and any(pair in {("--source", "-"), ("-s", "-")} for pair in zip(argv, argv[1:])):
+					payload = next((self.value(k.value, env) for k in node.keywords if k.arg == "input"), UNKNOWN)
+					if payload.kind == "snapshot-json":
+						self.emit("RAI011", node, "A complete projected record is being resubmitted to the Pit. Send the ID and intended changes.")
+		if args and qualified == "json.loads" and args[0].kind == "snapshot-json":
+			return Value("detached")
+		if args and qualified == "json.dumps" and args[0].kind == "detached":
+			return Value("snapshot-json")
 		if qualified in PIT_TYPES:
 			return Value("pit", f"allocation:{self.scope}:{node.lineno}:{node.col_offset}")
 		if qualified in ITEM_TYPES:
