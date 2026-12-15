@@ -193,6 +193,10 @@ class Analyzer:
 			receiver = self.value(node.func.value, env)
 			method = node.func.attr
 			if receiver.kind == "pit":
+				if method == "preview":
+					return Value("collection", element=Value("detached", receiver.owner))
+				if method == "get_without":
+					return Value("detached", receiver.owner)
 				if method in {"get", "get_at"}:
 					explicit_none = any(k.arg == "at" and isinstance(k.value, ast.Constant) and k.value.value is None for k in node.keywords) or (method == "get_at" and len(node.args) > 1 and isinstance(node.args[1], ast.Constant) and node.args[1].value is None)
 					detached = method == "get_at" and not explicit_none or any(k.arg == "at" and not (isinstance(k.value, ast.Constant) and k.value.value is None) for k in node.keywords)
@@ -220,6 +224,8 @@ class Analyzer:
 					field = literal(node.args[0])
 					if field and field.split(".")[0].lower() in PROTECTED:
 						self.emit("RAI012", node, f"Cannot delete protected lifecycle attribute '{field}'.")
+			elif receiver.kind == "collection" and method == "values":
+				return receiver
 			elif receiver.kind == "collection" and method in {"append", "add", "extend"} and args:
 				name = path_name(node.func.value)
 				new = args[0].element if method == "extend" else args[0]

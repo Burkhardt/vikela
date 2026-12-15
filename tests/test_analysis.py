@@ -34,6 +34,9 @@ def test_supported_live_fresh_collection_and_unknown_shapes(body):
 
 
 @pytest.mark.parametrize("body", [
+	"item = pit.get_without(key, [revision])\npit.add(item)",
+	"item = pit.preview([revision])[key]\npit.add(item)",
+	"for item in pit.preview([revision]).values():\n    pit.add(item)",
 	"item = pit.get_at(key, at=stamp)\nalias = item\npit.add(alias)",
 	"item = copy.deepcopy(pit[key])\npit.add(item)",
 	"item = PitItem(pit[key])\npit.add(item)",
@@ -201,7 +204,7 @@ def test_distribution_and_runtime_versions_launch_in_lockstep():
 	from pathlib import Path
 	from vikela import __version__
 	project = tomllib.loads((Path(__file__).parents[1] / "pyproject.toml").read_text())["project"]
-	assert __version__ == project["version"] == "4.7.7"
+	assert __version__ == project["version"] == "4.8.0"
 
 
 def test_umgodi_constructor_and_annotation_provenance():
