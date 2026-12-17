@@ -27,7 +27,7 @@ def disabled_rules(path, explicit=None):
 		if not isinstance(section, dict) or set(section) - {"disable"}:
 			raise ConfigurationError(f"{candidate}: tool.vikela supports only 'disable'")
 		value = section.get("disable", [])
-		if not isinstance(value, list) or any(rule not in {"RAI011", "RAI012"} for rule in value):
-			raise ConfigurationError(f"{candidate}: disable must be an array of RAI011/RAI012 rule IDs")
+		if not isinstance(value, list) or any(rule not in {"RAI011", "RAI012", "RAI024", "RAI025"} for rule in value):
+			raise ConfigurationError(f"{candidate}: disable must be an array of RAI011/RAI012/RAI024/RAI025 rule IDs")
 		return set(value)
 	return set()

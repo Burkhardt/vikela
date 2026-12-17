@@ -29,7 +29,7 @@ def parser():
 	p.add_argument("--json", action="store_true")
 	p.add_argument("--fix", "--qondisa", dest="fix", action="store_true")
 	p.add_argument("--config")
-	p.add_argument("--disable", action="append", choices=["RAI011", "RAI012"], default=[])
+	p.add_argument("--disable", action="append", choices=["RAI011", "RAI012", "RAI024", "RAI025"], default=[])
 	return p
 
 

@@ -12,6 +12,7 @@ from dataclasses import asdict, dataclass, replace
 from typing import Iterable
 
 from .pit_coordination import coordination_findings
+from .item_tree_guard import item_tree_findings
 from .configuration_guard import configuration_findings
 from .pit_argument_guard import pit_argument_findings
 from .pit_location_guard import pit_location_findings
@@ -115,6 +116,10 @@ class Analyzer:
 			if rule == "RAI022" else
 			"Pass an InqPath directory, not a filename or pathlib.Path; Pit.open also accepts a bare cloud Pit name."
 			if rule == "RAI023" else
+			"Use RaiImage-derived names and ItemTreePath directory segments supplied by the producer."
+			if rule == "RAI024" else
+			"Use umgodi.Pit to include pending changes and revision decisions."
+			if rule == "RAI025" else
 			"Use optimistic Master.flag tickets, recheck ownership and write in place."
 			if rule == "RAI026" else
 			"Let JsonPit manage Id, Modified and Deleted. Use rename_id or delete_item for lifecycle changes; update business properties through the live item."
@@ -368,6 +373,21 @@ class Analyzer:
 			self.emit("RAI022", node, reason)
 		for node, reason in pit_argument_findings(self.tree):
 			self.emit("RAI023", node, reason)
+		for node in ast.walk(self.tree):
+			if not isinstance(node, ast.Call): continue
+			verb = getattr(node.func, "attr", getattr(node.func, "id", ""))
+			receiver = getattr(node.func, "value", None)
+			if verb in {"open", "read_text", "read_bytes", "write_text", "write_bytes"}:
+				if isinstance(receiver, ast.Call) and getattr(receiver.func, "id", "") == "Path":
+					target = receiver.args[-1] if receiver.args else None
+				elif verb == "open" and node.args:
+					target = node.args[0]
+				else: continue
+				if isinstance(target, ast.JoinedStr) and target.values: target = target.values[-1]
+				if isinstance(target, ast.Constant) and str(target.value).lower().endswith(".pit"):
+					self.emit("RAI025", node, "Direct .pit file access")
+		for node, reason in item_tree_findings(self.tree):
+			self.emit("RAI024", node, reason)
 		return sorted(self.findings, key=lambda f: (f.line, f.column, f.rule))
 
 

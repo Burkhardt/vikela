@@ -100,6 +100,27 @@ documentation URL, optional notebook cell, and fix_available. Version 4.6.3 mark
 all fixes unavailable: --fix and --qondisa are accepted but perform no speculative
 rewrites. File inspection never edits source or executes notebook cells.
 
+## RAI024
+
+Vikela and its Pylint adapter (W9024) warn about manual ItemTree naming.
+Examples include `item_id[:8]`, `item_id[:10]`, `item_id.rsplit('_', 1)`
+and `f"{item_id}_{template}"`. Simple local aliases feeding file or tree
+constructors are checked by syntax. Branches, arbitrary helpers and dynamic
+imports can evade detection. An unrelated identifier called item_id may need review.
+
+Use the producer's RaiImage-derived storage ID, segments and rendition names.
+Python consumers currently have no native RaiImage parser. Avoid guessing the
+convention from the spelling alone. The warning supports the existing
+`--disable RAI024` and project disable list for incremental migration. Keeping
+the same warning ID as RaiGuard lets mixed-language teams review one policy
+without banning general-purpose slicing or rewriting existing media paths.
+
+## RAI025
+
+Direct access to a recognizable `.pit` file bypasses replay, tickets and
+revision decisions. Use the umgodi-json engine. Keep any suppression local
+to the storage implementation and record why raw access is necessary.
+
 ## RAI026
 
 **Error, Pylint E9026.** JsonPit uses optimistic Master.flag tickets.

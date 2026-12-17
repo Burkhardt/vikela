@@ -99,7 +99,7 @@ def help_text():
 		("--json", "", "38;5;117", "write pure JSON findings to stdout"),
 		("--fix, --qondisa", "", "38;5;208", "apply only proven safe fixes; unavailable fixes remain suggestions"),
 		("--config <file>", "", "35", "read shared [tool.vikela] project configuration"),
-		("--disable <rule>", "🛡️", "38;5;75", "disable RAI011 or RAI012 (repeatable)"),
+		("--disable <rule>", "🛡️", "38;5;75", "disable RAI011, RAI012, RAI024 or RAI025 (repeatable)"),
 	]
 	result = [banner(color), syntax("Usage: vikela <file.py|notebook.ipynb|directory> [--json] [--fix|--qondisa]", enabled=color), ""]
 	label_width = max(len(row[0]) for row in rows)
