@@ -99,3 +99,14 @@ Findings contain rule, severity, path, line, column, reason, suggestion,
 documentation URL, optional notebook cell, and fix_available. Version 4.6.3 marks
 all fixes unavailable: --fix and --qondisa are accepted but perform no speculative
 rewrites. File inspection never edits source or executes notebook cells.
+
+## RAI026
+
+**Error, Pylint E9026.** JsonPit uses optimistic Master.flag tickets.
+Do not coordinate through file locks, exclusive claim files or staged
+replacement of pits and flags. This applies to umgodi itself. Use Pit
+operations in callers and in-place persistence inside the provider.
+A private thread guard or a new immutable batch is a separate operation.
+
+Vikela checks common APIs, literal suffixes and local bindings. Review
+dynamic paths and wrappers manually. This rule has no automatic rewrite.
